@@ -1,0 +1,23 @@
+# Configuración mínima de Supabase CLI para Cofre.
+# Las secciones [auth] aplican al entorno local (`supabase start`) y se pueden subir
+# al proyecto remoto con `supabase config push`. Ver supabase/README.md.
+
+project_id = "cofre"
+
+[api]
+schemas = ["public"]
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+# db.ts inserta el perfil (clave pública) justo después de signUp: necesita sesión inmediata.
+enable_confirmations = false
+minimum_password_length = 8
+
+[functions.canjear_invitacion]
+# El gateway exige un JWT válido; además la función lo valida con auth.getUser().
+verify_jwt = true

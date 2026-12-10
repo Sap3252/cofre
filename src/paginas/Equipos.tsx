@@ -47,7 +47,8 @@ export default function Equipos() {
           {equipos.map((e) => (
             <li key={e.id}>
               <Link to={`/equipos/${e.id}`}>
-                <span className="mono">{e.nombre}</span>
+                {/* Un pendiente no puede leer `equipos` (RLS), así que el nombre llega vacío. */}
+                <span className="mono">{e.nombre || '(esperando confirmación)'}</span>
                 <span className="suave chico">
                   <span className={`etiqueta rol-${e.rol}`}>{e.rol}</span>{' '}
                   {e.estado === 'pendiente' && <span className="etiqueta pendiente">pendiente</span>}

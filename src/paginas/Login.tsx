@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { generarClaves, tieneClavePrivada } from '../crypto';
 import { login, registrar } from '../db';
-import { extras } from '../extras';
 import { useSesion } from '../sesion';
 
 export default function Login({ mensaje }: { mensaje?: string }) {
@@ -61,11 +60,6 @@ export default function Login({ mensaje }: { mensaje?: string }) {
         )}
         {error && <p className="aviso-error" role="alert">{error}</p>}
         <button className="primario" disabled={ocupado}>{ocupado ? 'Un momento…' : modo === 'login' ? 'Entrar' : 'Crear cuenta'}</button>
-        {extras.credencialesDemo && modo === 'login' && (
-          <button type="button" className="enlace" onClick={() => { setEmail(extras.credencialesDemo!.email); setPassword(extras.credencialesDemo!.password); }}>
-            Datos falsos: completar con el usuario demo
-          </button>
-        )}
       </form>
     </main>
   );

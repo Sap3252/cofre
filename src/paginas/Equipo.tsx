@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { listarEquipos } from '../db';
-import { extras } from '../extras';
 import { useSesion } from '../sesion';
 import { useEquipo, type EquipoCtx } from '../useEquipo';
 import Huella from '../componentes/Huella';
@@ -60,14 +59,6 @@ function EquipoInterno({ equipoId, usuario }: { equipoId: string; usuario: NonNu
         </div>
       )}
       <Outlet context={ctx} />
-      {extras.simularCambioDeJuan && (
-        <p className="suave chico simular">
-          Datos falsos:{' '}
-          <button className="enlace" onClick={() => extras.simularCambioDeJuan!(equipoId).then((ok) => !ok && alert('Solo funciona en los equipos de ejemplo'))}>
-            simular que Juan cambia STRIPE_KEY
-          </button>
-        </p>
-      )}
     </section>
   );
 }
