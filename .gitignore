@@ -7,3 +7,4 @@ dist
 supabase/.temp
 e2e/.credenciales.json
 .vercel
+e2e/.credenciales-demo.json

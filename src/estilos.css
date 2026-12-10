@@ -92,3 +92,5 @@ tr.resaltada td { background: var(--resalte); animation: resalte 4s ease-out; }
   .hero-titulo { font-size: 1.6rem; }
   .hero-comparar { grid-template-columns: 1fr; }
 }
+.separador { text-align: center; margin: 0; }
+button.demo { border-color: var(--acento); color: var(--acento); font-weight: 600; }

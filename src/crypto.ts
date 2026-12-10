@@ -166,6 +166,24 @@ export async function generarClaves(): Promise<{ publica: string }> {
   return { publica: aBase64(publicKey) };
 }
 
+/**
+ * Extra (fuera del contrato), solo para la cuenta de demostración: guarda en IndexedDB una clave
+ * privada conocida (la semilla de 32 bytes en base64) y devuelve su pública. Pisa la clave que hubiera.
+ */
+export async function importarClavePrivada(privada: string): Promise<{ publica: string }> {
+  const semilla = deBase64(privada);
+  if (semilla.length !== 32) throw new Error('Clave privada inválida');
+  const { publicKey, secretKey } = KEM.keygen(semilla);
+  await guardarPrivada(secretKey);
+  return { publica: aBase64(publicKey) };
+}
+
+/** Extra: la pública que corresponde a la privada guardada en este dispositivo, o null si no hay. */
+export async function miPublicaLocal(): Promise<string | null> {
+  if (!(await tieneClavePrivada())) return null;
+  return aBase64(KEM.keygen(await leerPrivada()).publicKey);
+}
+
 /** Clave del equipo: 32 bytes aleatorios. */
 export function nuevaClaveEquipo(): Uint8Array {
   return crypto.getRandomValues(new Uint8Array(LARGO_CLAVE));
