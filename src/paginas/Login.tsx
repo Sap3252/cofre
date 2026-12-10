@@ -55,8 +55,18 @@ export default function Login({ mensaje }: { mensaje?: string }) {
         {modo === 'registro' && (
           <p className="suave chico">Se generan tus claves en este navegador. La privada nunca sale de este dispositivo.</p>
         )}
+        {modo === 'registro' && !sinClave && (
+          // Hay una sola clave privada por navegador: generar otra pisa la de la cuenta anterior.
+          <p className="aviso-error">
+            Este navegador ya tiene la clave de otra cuenta de Cofre. Si creás una cuenta nueva acá, esa otra cuenta pierde
+            acceso a sus equipos en este navegador.
+          </p>
+        )}
         {modo === 'login' && sinClave && (
-          <p className="aviso-error">Este dispositivo no tiene tu clave privada: no vas a poder abrir equipos.</p>
+          <p className="info">
+            Este navegador todavía no tiene una clave de Cofre. Si ya tenés cuenta, entrá desde el dispositivo donde la
+            creaste; si no, elegí «Crear cuenta».
+          </p>
         )}
         {error && <p className="aviso-error" role="alert">{error}</p>}
         <button className="primario" disabled={ocupado}>{ocupado ? 'Un momento…' : modo === 'login' ? 'Entrar' : 'Crear cuenta'}</button>

@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     // Los subagentes trabajan en worktrees dentro de .claude/: no correr sus tests duplicados.
-    exclude: ['**/node_modules/**', '**/dist/**', '.claude/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '.claude/**', 'e2e/**'],
   },
 } as any);
