@@ -39,13 +39,31 @@ export default function Login({ mensaje }: { mensaje?: string }) {
   }
 
   return (
-    <main className="centro">
+    <main className="centro portada">
+      <section className="hero" aria-labelledby="hero-titulo">
+        <h1 id="hero-titulo" className="hero-titulo">{t('lema')}</h1>
+        <p className="hero-bajada">{t('heroBajada')}</p>
+        <ul className="hero-puntos">
+          <li><span aria-hidden="true">🔐</span> {t('heroPunto1')}</li>
+          <li><span aria-hidden="true">✉️</span> {t('heroPunto2')}</li>
+          <li><span aria-hidden="true">⚡</span> {t('heroPunto3')}</li>
+        </ul>
+        <div className="hero-comparar">
+          <div>
+            <p className="hero-etiqueta">{t('heroVosVes')}</p>
+            <pre className="mono">STRIPE_KEY=sk_live_51Hc…{'\n'}DATABASE_URL=postgres://…</pre>
+          </div>
+          <div>
+            <p className="hero-etiqueta">{t('heroServidorVe')}</p>
+            <pre className="mono cifrado">nonce: q3Vt9xY2LmBf0aKe{'\n'}7Gx1Rk9pZQm4uVt0cW2bN8sJyHf…</pre>
+          </div>
+        </div>
+      </section>
       <form className="tarjeta" onSubmit={enviar}>
         <div className="fila-logo">
-          <h1 className="logo">cofre<span className="cursor">_</span></h1>
+          <p className="logo">cofre<span className="cursor">_</span></p>
           <SelectorIdioma />
         </div>
-        <p className="suave">{t('lema')}</p>
         {mensaje && <p className="info">{mensaje}</p>}
         <div className="pestanas">
           <button type="button" className={modo === 'login' ? 'activa' : ''} onClick={() => setModo('login')}>{t('entrar')}</button>
