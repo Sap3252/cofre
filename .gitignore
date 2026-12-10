@@ -4,3 +4,4 @@ dist
 .env.local
 .claude/worktrees
 .claude/settings.local.json
+supabase/.temp

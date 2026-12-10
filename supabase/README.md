@@ -20,7 +20,8 @@ supabase login
 supabase link --project-ref <REF>          # pide la contraseña de la base
 
 # 2. Esquema, políticas, Realtime y la función SQL de canje
-supabase db push                           # aplica migrations/0001_cofre.sql y 0002_canjear.sql
+supabase db push --remote                  # aplica migrations/0001_cofre.sql y 0002_canjear.sql
+                                           # (CLI v3: sin --remote apunta a la base local en Docker)
 
 # 3. Edge Function
 supabase functions deploy canjear_invitacion
