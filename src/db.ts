@@ -49,11 +49,11 @@ let _cliente: SupabaseClient | null = null;
 export function cliente(): SupabaseClient {
   if (_cliente) return _cliente;
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-  if (!url || !anon) {
-    throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY (ver .env.example)');
+  const clave = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+  if (!url || !clave) {
+    throw new Error('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY (ver .env.example)');
   }
-  _cliente = createClient(url, anon);
+  _cliente = createClient(url, clave);
   return _cliente;
 }
 

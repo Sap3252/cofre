@@ -40,11 +40,11 @@ Comprobá en **Database → Publications → supabase_realtime** que estén `var
 
 ## Variables del frontend
 
-Copiá `.env.example` a `.env` y completá con **Project Settings → API**:
+Copiá `.env.example` a `.env.local` (está en `.gitignore`) y completá con **Project Settings → API Keys**:
 
 ```
 VITE_SUPABASE_URL=https://<REF>.supabase.co
-VITE_SUPABASE_ANON_KEY=<anon / publishable key>
+VITE_SUPABASE_PUBLISHABLE_KEY=<publishable key>
 ```
 
 La `service_role` key **nunca** va al frontend: solo la usa la Edge Function.
