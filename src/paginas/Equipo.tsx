@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { listarEquipos } from '../db';
+import { useIdioma } from '../i18n';
 import { useSesion } from '../sesion';
 import { useEquipo, type EquipoCtx } from '../useEquipo';
 import Huella from '../componentes/Huella';
@@ -14,18 +15,19 @@ export default function Equipo() {
 
 function EquipoInterno({ equipoId, usuario }: { equipoId: string; usuario: NonNullable<ReturnType<typeof useSesion>['usuario']> }) {
   const eq = useEquipo(equipoId, usuario);
+  const { t, idioma } = useIdioma();
   const [nombre, setNombre] = useState('');
 
   useEffect(() => {
     listarEquipos().then((l) => setNombre(l.find((e) => e.id === equipoId)?.nombre ?? ''));
   }, [equipoId]);
 
-  if (eq.cargando) return <p className="suave">Abriendo equipo…</p>;
+  if (eq.cargando) return <p className="suave">{t('abriendoEquipo')}</p>;
   if (eq.error || !eq.mi) {
     return (
       <section>
-        <p className="aviso-error" role="alert">{eq.error ?? 'No se pudo abrir el equipo'}</p>
-        <Link to="/">Volver a mis equipos</Link>
+        <p className="aviso-error" role="alert">{eq.error ? eq.error(idioma) : t('noSePudoAbrirEquipo')}</p>
+        <Link to="/">{t('volverEquipos')}</Link>
       </section>
     );
   }
@@ -34,10 +36,10 @@ function EquipoInterno({ equipoId, usuario }: { equipoId: string; usuario: NonNu
     return (
       <section className="tarjeta ancha">
         <h2><span className="mono">{nombre}</span></h2>
-        <p className="info">Esperando que el dueño te confirme.</p>
-        <p>Tu huella, para que el dueño la compare con vos por otro canal:</p>
+        <p className="info">{t('esperandoDueno')}</p>
+        <p>{t('tuHuella')}</p>
         <p className="huella-grande"><Huella clavePublica={eq.mi.clave_publica} /></p>
-        <Link to="/">Volver a mis equipos</Link>
+        <Link to="/">{t('volverEquipos')}</Link>
       </section>
     );
   }
@@ -46,16 +48,16 @@ function EquipoInterno({ equipoId, usuario }: { equipoId: string; usuario: NonNu
   return (
     <section>
       <div className="encabezado">
-        <h2><span className="mono">{nombre}</span> <span className={`etiqueta rol-${eq.mi.rol}`}>{eq.mi.rol}</span></h2>
+        <h2><span className="mono">{nombre}</span> <span className={`etiqueta rol-${eq.mi.rol}`}>{t(`rol_${eq.mi.rol}`)}</span></h2>
         <nav className="pestanas">
-          <NavLink to="." end>Variables</NavLink>
-          <NavLink to="miembros">Miembros</NavLink>
+          <NavLink to="." end>{t('variables')}</NavLink>
+          <NavLink to="miembros">{t('miembros')}</NavLink>
         </nav>
       </div>
       {eq.aviso && (
         <div className="toast" role="status">
-          <span>{eq.aviso}</span>
-          <button className="enlace" onClick={eq.cerrarAviso} aria-label="Cerrar aviso">×</button>
+          <span>{eq.aviso(idioma)}</span>
+          <button className="enlace" onClick={eq.cerrarAviso} aria-label={t('cerrarAviso')}>×</button>
         </div>
       )}
       <Outlet context={ctx} />

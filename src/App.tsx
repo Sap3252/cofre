@@ -6,10 +6,12 @@ import Equipo from './paginas/Equipo';
 import Variables from './paginas/Variables';
 import Miembros from './paginas/Miembros';
 import Invitar from './paginas/Invitar';
+import { SelectorIdioma, useIdioma } from './i18n';
 
 function Privado() {
   const { usuario, cargando, salir } = useSesion();
-  if (cargando) return <p className="suave pad">Cargando…</p>;
+  const { t } = useIdioma();
+  if (cargando) return <p className="suave pad">{t('cargando')}</p>;
   if (!usuario) return <Login />;
   return (
     <>
@@ -17,7 +19,8 @@ function Privado() {
         <Link to="/" className="logo">cofre<span className="cursor">_</span></Link>
         <span className="espacio" />
         <span className="mono suave chico">{usuario.email}</span>
-        <button onClick={salir}>Salir</button>
+        <SelectorIdioma />
+        <button onClick={salir}>{t('salir')}</button>
       </header>
       <main className="contenido">
         <Routes>

@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { abrirClave, descifrarVariable } from './crypto';
 import { escuchar, listarMiembros, listarVariables, type Miembro, type Usuario } from './db';
+import { traducir, traducirError, type Clave, type Idioma } from './i18n';
+
+/** Texto que se arma en el idioma vigente al mostrarlo (así cambia si el usuario cambia de idioma). */
+export type Texto = (idioma: Idioma) => string;
+const texto = (clave: Clave, params?: Record<string, string>): Texto => (i) => traducir(i, clave, params);
+const textoError = (e: unknown, respaldo: Clave): Texto => (i) =>
+  e instanceof Error ? traducirError(e.message, i) : traducir(i, respaldo);
+
+/** Marcador de nombre para filas que no se pudieron descifrar (la UI lo traduce). */
+export const NO_DESCIFRABLE = '\u0000no-descifrable';
 
 export type Var = {
   id: string; nombre: string; valor: string; nonce: string; cifrado: string;
@@ -12,8 +22,8 @@ export function useEquipo(equipoId: string, usuario: Usuario) {
   const [clave, setClave] = useState<Uint8Array | null>(null);
   const [vars, setVars] = useState<Var[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [error, setError] = useState<Texto | null>(null);
+  const [aviso, setAviso] = useState<Texto | null>(null);
   const [resaltadas, setResaltadas] = useState<Set<string>>(new Set());
 
   const claveRef = useRef<Uint8Array | null>(null);
@@ -33,7 +43,7 @@ export function useEquipo(equipoId: string, usuario: Usuario) {
       const filas = await listarVariables(equipoId);
       const lista: Var[] = await Promise.all(
         filas.map(async (f) => {
-          let nombre = '(no se pudo descifrar)';
+          let nombre = NO_DESCIFRABLE;
           let valor = '';
           try {
             ({ nombre, valor } = await descifrarVariable(k, f));
@@ -62,8 +72,8 @@ export function useEquipo(equipoId: string, usuario: Usuario) {
     [cargarVars],
   );
 
-  const mostrarAviso = (texto: string, id?: string) => {
-    setAviso(texto);
+  const mostrarAviso = (t: Texto, id?: string) => {
+    setAviso(() => t);
     window.clearTimeout(avisoTimer.current);
     avisoTimer.current = window.setTimeout(() => setAviso(null), 7000);
     if (id) {
@@ -84,10 +94,13 @@ export function useEquipo(equipoId: string, usuario: Usuario) {
       try {
         const m = await cargarMiembros();
         const mi = m.find((x) => x.usuario_id === usuario.id);
-        if (!mi) throw new Error('No sos miembro de este equipo');
+        if (!mi) {
+          if (vivo) setError(() => texto('noSosMiembro'));
+          return;
+        }
         await abrirYCargar(mi);
       } catch (e) {
-        if (vivo) setError(e instanceof Error ? e.message : 'No se pudo abrir el equipo');
+        if (vivo) setError(() => textoError(e, 'noSePudoAbrirEquipo'));
       } finally {
         if (vivo) setCargando(false);
       }
@@ -101,15 +114,15 @@ export function useEquipo(equipoId: string, usuario: Usuario) {
           const antes = varsRef.current.find((v) => v.id === fila.id);
           const lista = await cargarVars(k);
           if (evento === 'DELETE') {
-            if (antes) mostrarAviso(`Alguien borró ${antes.nombre}`);
+            if (antes) mostrarAviso((i) => traducir(i, 'avisoBorrado', { quien: traducir(i, 'alguien'), nombre: antes.nombre }));
             return;
           }
           const ahora = lista.find((v) => v.id === fila.id);
           if (!ahora || ahora.actualizado_por === usuario.id) return;
           let ms = miembrosRef.current;
           if (!ms.some((m) => m.usuario_id === ahora.actualizado_por)) ms = await cargarMiembros();
-          const quien = ms.find((m) => m.usuario_id === ahora.actualizado_por)?.email ?? 'Alguien';
-          mostrarAviso(`${quien} cambió ${ahora.nombre}`, ahora.id);
+          const quien = ms.find((m) => m.usuario_id === ahora.actualizado_por)?.email;
+          mostrarAviso((i) => traducir(i, 'avisoCambio', { quien: quien ?? traducir(i, 'alguien'), nombre: ahora.nombre }), ahora.id);
         } catch {
           /* un fallo de recarga no debe romper la pantalla */
         }
@@ -118,7 +131,7 @@ export function useEquipo(equipoId: string, usuario: Usuario) {
         try {
           const m = await cargarMiembros();
           const mi = m.find((x) => x.usuario_id === usuario.id);
-          if (!mi) setError('Ya no sos miembro de este equipo');
+          if (!mi) setError(() => texto('yaNoSosMiembro'));
           else if (!claveRef.current) await abrirYCargar(mi);
         } catch {
           /* idem */
