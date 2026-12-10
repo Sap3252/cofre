@@ -23,7 +23,7 @@ async function cuenta(): Promise<{ db: typeof DB; idb: IDBFactory }> {
 const usar = (idb: IDBFactory) => ((globalThis as { indexedDB: IDBFactory }).indexedDB = idb);
 
 describe.skipIf(!activo)('crear cuenta demo', () => {
-  it('crea dueño, equipo de ejemplo y cuenta demo editora', async () => {
+  it('crea dueño, equipo de ejemplo y cuenta demo lectora', async () => {
     const dueno = await cuenta();
     const demo = await cuenta();
     const passDueno = b64(crypto.getRandomValues(new Uint8Array(18)));
@@ -47,7 +47,7 @@ describe.skipIf(!activo)('crear cuenta demo', () => {
     ]) {
       await dueno.db.guardarVariable(equipo.id, await cripto.cifrarVariable(clave, { nombre, valor }));
     }
-    const token = await dueno.db.crearInvitacion(equipo.id, 'editor');
+    const token = await dueno.db.crearInvitacion(equipo.id, 'lector');
 
     usar(demo.idb);
     const { publica: pubDemo } = await cripto.importarClavePrivada(semillaDemo);
@@ -59,7 +59,7 @@ describe.skipIf(!activo)('crear cuenta demo', () => {
 
     usar(demo.idb);
     const yo = (await demo.db.listarMiembros(equipo.id)).find((m) => m.email === emailDemo)!;
-    expect(yo).toMatchObject({ rol: 'editor', estado: 'activo' });
+    expect(yo).toMatchObject({ rol: 'lector', estado: 'activo' });
     const k = await cripto.abrirClave({ kem_ct: yo.kem_ct!, nonce: yo.nonce!, clave_envuelta: yo.clave_envuelta! });
     expect(await demo.db.listarVariables(equipo.id)).toHaveLength(5);
     expect(Buffer.from(k).equals(Buffer.from(clave))).toBe(true);
