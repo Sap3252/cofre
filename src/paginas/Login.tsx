@@ -44,9 +44,9 @@ export default function Login({ mensaje }: { mensaje?: string }) {
         <h1 id="hero-titulo" className="hero-titulo">{t('lema')}</h1>
         <p className="hero-bajada">{t('heroBajada')}</p>
         <ul className="hero-puntos">
-          <li><span aria-hidden="true">🔐</span> {t('heroPunto1')}</li>
-          <li><span aria-hidden="true">✉️</span> {t('heroPunto2')}</li>
-          <li><span aria-hidden="true">⚡</span> {t('heroPunto3')}</li>
+          <li>{t('heroPunto1')}</li>
+          <li>{t('heroPunto2')}</li>
+          <li>{t('heroPunto3')}</li>
         </ul>
         <div className="hero-comparar">
           <div>

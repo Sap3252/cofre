@@ -81,7 +81,7 @@ tr.resaltada td { background: var(--resalte); animation: resalte 4s ease-out; }
 .hero-titulo { font-size: 2.1rem; line-height: 1.15; margin: 0; }
 .hero-bajada { color: var(--suave); font-size: 1.05rem; margin: 0; }
 .hero-puntos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
-.hero-puntos li { display: flex; gap: .6rem; align-items: baseline; }
+.hero-puntos li { padding-left: .8rem; border-left: 2px solid var(--acento); }
 .hero-comparar { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .hero-comparar pre { margin: 0; padding: .6rem .7rem; background: var(--panel); border: 1px solid var(--borde); border-radius: 6px; font-size: .78rem; white-space: pre-wrap; word-break: break-all; }
 .hero-comparar pre.cifrado { color: var(--suave); }
